@@ -58,6 +58,18 @@ resource "aws_vpc_security_group_ingress_rule" "from_client" {
   referenced_security_group_id = data.aws_security_group.client.id
 }
 
+# Consumidores de otras cuentas: llegan por Transit Gateway y se permiten por rango.
+resource "aws_vpc_security_group_ingress_rule" "from_client_cidr" {
+  for_each = var.client_cidr_blocks
+
+  security_group_id = aws_security_group.gotenberg.id
+  description       = each.value
+  ip_protocol       = "tcp"
+  from_port         = 3000
+  to_port           = 3000
+  cidr_ipv4         = each.key
+}
+
 resource "aws_vpc_security_group_egress_rule" "all" {
   security_group_id = aws_security_group.gotenberg.id
   description       = "ECR, SSM, Secrets Manager y recursos remotos de los documentos"
