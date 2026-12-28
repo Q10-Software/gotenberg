@@ -1,0 +1,20 @@
+# deploy.sh exporta las variables. La contraseña no se escribe en disco aquí.
+services:
+  gotenberg:
+    image: ${GOTENBERG_IMAGE}
+    restart: unless-stopped
+    stop_grace_period: 130s
+    ports:
+      - "3000:3000"
+    environment:
+      - GOTENBERG_API_BASIC_AUTH_USERNAME
+      - GOTENBERG_API_BASIC_AUTH_PASSWORD
+    command:
+      - gotenberg
+      - --api-port=3000
+      - --api-bind-ip=0.0.0.0
+      - --api-timeout=120s
+      - --api-body-limit=64MiB
+      - --api-enable-basic-auth=true
+      - --gotenberg-graceful-shutdown-duration=120s
+      - --log-level=info

@@ -19,6 +19,7 @@ docker push TU_REGISTRY/gotenberg:1.0
 ## 3. Levantar
 
 ```bash
+cp .env.example .env # completar GOTENBERG_API_BASIC_AUTH_USERNAME
 # la clave del basic auth se pasa por entorno:
 export GOTENBERG_API_BASIC_AUTH_PASSWORD='clave-fuerte'
 docker compose up -d gotenberg

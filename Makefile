@@ -1,4 +1,5 @@
-include .env
+include .env.example
+-include .env
 
 .PHONY: help
 help: ## Show the help
