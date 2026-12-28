@@ -4,8 +4,8 @@
 # See: https://www.gnu.org/savannah-checkouts/gnu/bash/manual/bash.html#The-Set-Builtin.
 set -e
 
-# Source dot env file.
-source .env
+# Source build defaults (.env is local and not versioned).
+source .env.example
 
 # Arguments.
 version=""

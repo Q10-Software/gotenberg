@@ -11,7 +11,7 @@
 # alone; bash then evaluates them as normal variables at runtime.
 
 set -euxo pipefail
-exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&1
+exec > >(tee /var/log/user-data.log | logger -t user-data -s 2> /dev/console) 2>&1
 
 # ── [1/7] System update ──────────────────────────────────────────────────────
 echo "==> [1/7] System update"
@@ -50,7 +50,7 @@ echo "==> [6/7] Write /opt/gotenberg/.env"
 mkdir -p /opt/gotenberg
 
 # NOTE: $${VAR} below → Terraform leaves them alone; bash expands at runtime.
-cat > /opt/gotenberg/.env <<EOF
+cat > /opt/gotenberg/.env << EOF
 # Registry
 DOCKER_REGISTRY=${ecr_registry}
 DOCKER_REPOSITORY=${ecr_repository}
@@ -174,7 +174,7 @@ echo "==> [7/7] Write compose.yaml and start gotenberg"
 
 # All $${VAR} below → Terraform leaves them as literal dollar-brace-VAR;
 # Docker Compose resolves them at runtime from the .env file above.
-cat > /opt/gotenberg/compose.yaml <<EOF
+cat > /opt/gotenberg/compose.yaml << EOF
 services:
   gotenberg:
     image: $${DOCKER_REGISTRY}/$${DOCKER_REPOSITORY}:$${GOTENBERG_VERSION}

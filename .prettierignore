@@ -1,1 +1,3 @@
 build
+# Part of the instance user_data: reformatting it would replace the server.
+infra/terraform/files/deploy.sh
