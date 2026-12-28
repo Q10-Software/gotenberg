@@ -34,6 +34,17 @@ variable "client_security_group_name" {
   type        = string
 }
 
+variable "client_cidr_blocks" {
+  description = "Rangos de otras redes que consumen Gotenberg (CIDR => descripción)."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for cidr in keys(var.client_cidr_blocks) : can(cidrhost(cidr, 0)) && !endswith(cidr, "/0")])
+    error_message = "Cada clave debe ser un CIDR válido y no puede abrir el puerto a cualquier origen."
+  }
+}
+
 variable "secretsmanager_endpoint_security_group_name" {
   description = "Security group del endpoint de Secrets Manager de la VPC."
   type        = string

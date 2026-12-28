@@ -1,8 +1,8 @@
 # Gotenberg de Q10: servidor en subnet privada
 
 EC2 sin IP pública que corre la imagen de este fork con Docker Compose. Solo
-recibe el puerto 3000 desde el security group de sus consumidores y se administra
-por SSM.
+recibe el puerto 3000 desde el security group de sus consumidores y desde los
+rangos de `client_cidr_blocks`, y se administra por SSM.
 
 **Este repo es público.** No subir IDs, IPs, cuentas ni nombres de recursos:
 `backend.hcl` y `*.tfvars` están en `.gitignore`. Las copias del equipo están en
