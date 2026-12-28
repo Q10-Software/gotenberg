@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Arranque del servidor. Lo renderiza Terraform (templatefile).
+set -euo pipefail
+exec > >(tee /var/log/user-data.log | logger -t user-data) 2>&1
+
+dnf install -y docker
+mkdir -p /etc/docker
+echo '{"log-driver":"json-file","log-opts":{"max-size":"50m","max-file":"5"}}' > /etc/docker/daemon.json
+systemctl enable --now docker
+
+# AL2023 no trae el plugin de compose en sus repositorios.
+PLUGIN=/usr/local/lib/docker/cli-plugins/docker-compose
+mkdir -p "$(dirname "$PLUGIN")"
+curl -fsSL --retry 5 --retry-all-errors -o "$PLUGIN" \
+  https://github.com/docker/compose/releases/download/v2.27.0/docker-compose-linux-x86_64
+echo "f3ba3bf1e4ab18e96c2d36526a075a02a78fb5f8e80d3e3ca9c5bf256d81d0a0  $PLUGIN" | sha256sum -c -
+chmod +x "$PLUGIN"
+
+mkdir -p /opt/gotenberg
+echo '${compose_b64}' | base64 -d > /opt/gotenberg/compose.yaml
+echo '${deploy_b64}' | base64 -d > /opt/gotenberg/deploy.sh
+chmod 700 /opt/gotenberg/deploy.sh
+cat > /opt/gotenberg/deploy.conf <<'CONF'
+AWS_REGION='${aws_region}'
+ECR_REGISTRY='${ecr_registry}'
+ECR_REPOSITORY='${ecr_repository}'
+SECRET_NAME='${secret_name}'
+BASIC_AUTH_USERNAME='${basic_auth_username}'
+CONF
+
+IMAGE="$(aws ssm get-parameter --region '${aws_region}' --name '${image_parameter}' --query Parameter.Value --output text)"
+/opt/gotenberg/deploy.sh "$IMAGE"
